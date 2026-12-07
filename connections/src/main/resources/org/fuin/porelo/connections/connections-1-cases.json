@@ -1,0 +1,506 @@
+{
+  "good": [
+    {
+      "name": "an empty list",
+      "list": {
+        "version": 1,
+        "connections": []
+      },
+      "reads": []
+    },
+    {
+      "name": "one connection of each kind",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "laptop",
+            "kind": "socket",
+            "socket": "/run/user/1000/porelo/porelod.sock"
+          },
+          {
+            "name": "build box",
+            "kind": "host",
+            "host": "box",
+            "remoteSocket": "/run/user/1006/porelo/porelod.sock"
+          },
+          {
+            "name": "Ubuntu",
+            "kind": "wsl",
+            "distribution": "Ubuntu-24.04"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "name": "laptop",
+          "kind": "socket"
+        },
+        {
+          "name": "build box",
+          "kind": "host"
+        },
+        {
+          "name": "Ubuntu",
+          "kind": "wsl"
+        }
+      ]
+    },
+    {
+      "name": "a kind this version does not know is read",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "later",
+            "kind": "teleport",
+            "cluster": "x",
+            "port": 7
+          }
+        ]
+      },
+      "reads": [
+        {
+          "name": "later",
+          "kind": "teleport"
+        }
+      ]
+    },
+    {
+      "name": "unknown fields on an entry and on the list are read",
+      "list": {
+        "version": 1,
+        "theme": "dark",
+        "connections": [
+          {
+            "name": "laptop",
+            "kind": "socket",
+            "socket": "/run/a.sock",
+            "color": "red",
+            "tags": [
+              "a",
+              1,
+              null
+            ]
+          }
+        ]
+      },
+      "reads": [
+        {
+          "name": "laptop",
+          "kind": "socket"
+        }
+      ]
+    },
+    {
+      "name": "a field of another kind on an entry is read",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "laptop",
+            "kind": "socket",
+            "socket": "/run/a.sock",
+            "distribution": "Ubuntu"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "name": "laptop",
+          "kind": "socket"
+        }
+      ]
+    }
+  ],
+  "bad": [
+    {
+      "name": "not JSON",
+      "text": "nope",
+      "words": "the list is not JSON"
+    },
+    {
+      "name": "not an object",
+      "list": [],
+      "words": "the list is not an object"
+    },
+    {
+      "name": "no version",
+      "list": {
+        "connections": []
+      },
+      "words": "version is missing"
+    },
+    {
+      "name": "a version that is text",
+      "list": {
+        "version": "1",
+        "connections": []
+      },
+      "words": "version is not an integer"
+    },
+    {
+      "name": "a version that is a fraction",
+      "text": "{\"version\": 1.5, \"connections\": []}",
+      "words": "version is not an integer"
+    },
+    {
+      "name": "a version this reader does not know",
+      "list": {
+        "version": 2,
+        "connections": []
+      },
+      "words": "version is not one this reader knows; it reads version 1"
+    },
+    {
+      "name": "no connections",
+      "list": {
+        "version": 1
+      },
+      "words": "connections is missing"
+    },
+    {
+      "name": "connections is not an array",
+      "list": {
+        "version": 1,
+        "connections": {
+          "name": "a"
+        }
+      },
+      "words": "connections is not an array"
+    },
+    {
+      "name": "an entry that is not an object",
+      "list": {
+        "version": 1,
+        "connections": [
+          "laptop"
+        ]
+      },
+      "words": "connection 1 is not an object"
+    },
+    {
+      "name": "an entry without a name",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "socket",
+            "socket": "/run/a.sock"
+          },
+          {
+            "kind": "socket",
+            "socket": "/run/b.sock"
+          }
+        ]
+      },
+      "words": "connection 2 has no name"
+    },
+    {
+      "name": "a name that is not text",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": 7,
+            "kind": "socket",
+            "socket": "/run/a.sock"
+          }
+        ]
+      },
+      "words": "name of connection 1 is not text"
+    },
+    {
+      "name": "an empty name",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "",
+            "kind": "socket",
+            "socket": "/run/a.sock"
+          }
+        ]
+      },
+      "words": "name of connection 1 is empty"
+    },
+    {
+      "name": "a duplicate name",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "socket",
+            "socket": "/run/a.sock"
+          },
+          {
+            "name": "a",
+            "kind": "wsl",
+            "distribution": "Ubuntu"
+          }
+        ]
+      },
+      "words": "connection 2 has the same name as connection 1",
+      "schemaAccepts": true
+    },
+    {
+      "name": "an entry without a kind",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "socket": "/run/a.sock"
+          }
+        ]
+      },
+      "words": "connection 1 has no kind"
+    },
+    {
+      "name": "a kind that is not text",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": 3
+          }
+        ]
+      },
+      "words": "kind of connection 1 is not text"
+    },
+    {
+      "name": "a socket without its socket",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "socket"
+          }
+        ]
+      },
+      "words": "socket of connection 1 is missing"
+    },
+    {
+      "name": "a socket that is not text",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "socket",
+            "socket": 7
+          }
+        ]
+      },
+      "words": "socket of connection 1 is not text"
+    },
+    {
+      "name": "a host without its host",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "host",
+            "remoteSocket": "/run/a.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is missing"
+    },
+    {
+      "name": "a host that is not text",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "host",
+            "host": 7,
+            "remoteSocket": "/run/a.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not text"
+    },
+    {
+      "name": "a host without its remote socket",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "host",
+            "host": "box"
+          }
+        ]
+      },
+      "words": "remoteSocket of connection 1 is missing"
+    },
+    {
+      "name": "a remote socket that is not text",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "host",
+            "host": "box",
+            "remoteSocket": [
+              "/run/a.sock"
+            ]
+          }
+        ]
+      },
+      "words": "remoteSocket of connection 1 is not text"
+    },
+    {
+      "name": "a host that climbs out of the folder",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "host",
+            "host": "../x",
+            "remoteSocket": "/run/a.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not one lower-case DNS label"
+    },
+    {
+      "name": "a host that is an ssh option",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "host",
+            "host": "-oProxyCommand=echo marker",
+            "remoteSocket": "/run/a.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not one lower-case DNS label"
+    },
+    {
+      "name": "a WSL entry without its distribution",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "wsl"
+          }
+        ]
+      },
+      "words": "distribution of connection 1 is missing"
+    },
+    {
+      "name": "a distribution that is not text",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "a",
+            "kind": "wsl",
+            "distribution": false
+          }
+        ]
+      },
+      "words": "distribution of connection 1 is not text"
+    },
+    {
+      "name": "a host with an upper-case letter",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "b",
+            "kind": "host",
+            "host": "Box",
+            "remoteSocket": "/run/b.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not one lower-case DNS label"
+    },
+    {
+      "name": "an empty host",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "b",
+            "kind": "host",
+            "host": "",
+            "remoteSocket": "/run/b.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not one lower-case DNS label"
+    },
+    {
+      "name": "a host with a dot",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "b",
+            "kind": "host",
+            "host": "a.b",
+            "remoteSocket": "/run/b.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not one lower-case DNS label"
+    },
+    {
+      "name": "a host ending in a hyphen",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "b",
+            "kind": "host",
+            "host": "box-",
+            "remoteSocket": "/run/b.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not one lower-case DNS label"
+    },
+    {
+      "name": "a host longer than 63 characters",
+      "list": {
+        "version": 1,
+        "connections": [
+          {
+            "name": "b",
+            "kind": "host",
+            "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "remoteSocket": "/run/b.sock"
+          }
+        ]
+      },
+      "words": "host of connection 1 is not one lower-case DNS label"
+    },
+    {
+      "name": "a key given twice",
+      "text": "{\"version\": 1, \"version\": 1, \"connections\": []}",
+      "words": "the list is not JSON",
+      "schemaAccepts": true
+    },
+    {
+      "name": "a lone surrogate",
+      "text": "{\"version\": 1, \"note\": \"\\ud800\", \"connections\": []}",
+      "words": "the list is not JSON",
+      "schemaAccepts": true
+    }
+  ]
+}
