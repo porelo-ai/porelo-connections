@@ -1,7 +1,8 @@
 # porelo-connections
 
-> **Just started.** The format, its place and the reader may change any day. Use it only to try ideas, never to
-> build on.
+<img src="doc/images/crazy-chicken.svg" width="350" alt="Crazy chicken - just hatched">
+
+> **Crazy chicken - just hatched.** Interfaces, formats and even the purpose may change any day. Use it only to try ideas, never to build on.
 
 `porelo-connections` is the shared list of the Porelo daemons a person's programs connect to: which machines there
 are, and how each is reached.
